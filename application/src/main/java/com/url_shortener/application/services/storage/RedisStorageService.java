@@ -35,4 +35,8 @@ public class RedisStorageService {
     public void setUrlHits(String shortCode, long count) {
         redisTemplate.opsForValue().set(shortCode + ":hits", String.valueOf(count));
     }
+    public void deleteUrl(String shortCode) {
+    redisTemplate.delete(shortCode);
+    redisTemplate.delete(shortCode + ":hits");
+    }
 }

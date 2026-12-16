@@ -1,23 +1,43 @@
+
 package com.url_shortener.application.services.url_generator;
 
+import org.springframework.data.mongodb.core.FindAndModifyOptions;
+import org.springframework.data.mongodb.core.MongoTemplate;
+import org.springframework.data.mongodb.core.query.Criteria;
+import org.springframework.data.mongodb.core.query.Query;
+import org.springframework.data.mongodb.core.query.Update;
 import org.springframework.stereotype.Service;
 
-import lombok.extern.slf4j.Slf4j;
+import com.url_shortener.application.models.CounterDocument;
 
 @Service
-@Slf4j
 public class GenerateIDService {
-    private final String machinePrefix = "A1";
-    private long sequence = 0;
 
-    public synchronized String generateID(){
-        if(sequence >= 999999) {
-            sequence = 0; // Reset sequence if it exceeds 6 digits
-        }
-        sequence++;
-        String id = machinePrefix + String.format("%06d", sequence);
+    private final MongoTemplate mongoTemplate;
 
-        log.info("Generated ID: {}", id);
-        return id;
+    public GenerateIDService(MongoTemplate mongoTemplate) {
+        this.mongoTemplate = mongoTemplate;
+    }
+
+    public synchronized String generateID() {
+
+        Query query = new Query(
+            Criteria.where("_id").is("urlShortener")
+        );
+
+        Update update = new Update().inc("sequence", 1);
+
+        FindAndModifyOptions options = new FindAndModifyOptions()
+                .returnNew(true)
+                .upsert(true);
+
+        CounterDocument counter = mongoTemplate.findAndModify(
+                query,
+                update,
+                options,
+                CounterDocument.class
+        );
+
+        return String.valueOf(counter.getSequence());
     }
 }
