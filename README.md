@@ -1,179 +1,247 @@
-# URL Shortener Microservice Suite
+# LinkIQ – Smart URL Shortening and Analytics Platform
 
-A scalable, production-ready URL shortener system built with Spring Boot, Spring Cloud Gateway, Redis, and MongoDB.
+A Java-based URL shortening and analytics platform built using **Spring Boot, Spring Cloud Gateway, MongoDB and Redis**. LinkIQ allows users to create short URLs, redirect visitors, manage existing links and monitor URL performance through analytics APIs.
 
----
-
-## 1. Project Structure
-
-1. **gateway/**: API Gateway (Spring Cloud Gateway)
-2. **application/**: Main URL shortener service
-3. **Redis**: In-memory cache and rate limiter
-4. **MongoDB**: Persistent storage for URLs and analytics
+This project extends an existing URL Shortener Microservice Suite with additional backend features and improvements.
 
 ---
 
-## 2. Quick Start
+## 1. Technologies Used
 
-1. **Start Redis and MongoDB**
-    - Redis: `docker run -d --name redis -p 6379:6379 redis:alpine`
-    - MongoDB: `docker run -d --name mongo -p 27017:27017 mongo:latest`
-2. **Start the main application**
-    - `cd application && mvn spring-boot:run` (runs on port 8081)
-3. **Start the gateway**
-    - `cd gateway && mvn spring-boot:run` (runs on port 8080)
-4. **Test endpoints**
-    - Shorten: `curl -X POST http://localhost:8080/api/urls/shorten -H "Content-Type: application/json" -d '{"longUrl":"https://example.com"}'`
-    - Redirect: `curl -L http://localhost:8080/{shortCode}`
-
----
-
-## 3. Architecture Overview
-
-1. **Clients** send requests to the API Gateway (port 8080).
-2. **Gateway** routes `/api/urls/**` and `/{shortCode}` to the main app (port 8081).
-3. **Gateway** applies rate limiting (Redis), validation, and logging.
-4. **Main app** persists URLs in MongoDB and caches lookups in Redis.
+| Technology | Purpose |
+|---|---|
+| Java | Backend programming |
+| Spring Boot | REST API development |
+| Spring Cloud Gateway | API routing and gateway |
+| MongoDB | Persistent data storage |
+| Redis | URL caching and click counters |
+| Maven | Build and dependency management |
+| Docker | Running MongoDB and Redis |
 
 ---
 
-## 4. Scalability Features
+## 2. Project Architecture
 
-### 4.1 Stateless Services
-- Both gateway and application are stateless, enabling horizontal scaling (add more instances behind a load balancer).
+The application follows a microservice-based architecture.
 
-### 4.2 Externalized State
-- All state (URLs, analytics, rate limits) is stored in Redis and MongoDB, not in service memory.
+- **Gateway (Port 8080):** Receives incoming requests and routes them to the application.
+- **Application (Port 8081):** Handles URL creation, redirection, URL management and analytics.
+- **MongoDB:** Stores URL records, counters and click-event history.
+- **Redis:** Caches shortened URL mappings and maintains click counters.
 
-### 4.3 Cache-Aside Pattern
-- Application checks Redis for short URL lookups first, then MongoDB, then populates Redis. This reduces DB load and improves latency.
+### Project Structure
 
-### 4.4 Rate Limiting
-- Redis-backed rate limiting at the gateway protects backend services from abuse and burst traffic.
-- Different rate limits for API and redirect routes.
-
-### 4.5 Sharding and Partitioning
-- Short codes can be generated to support sharding (e.g., hash-based, time-based, or range-based strategies).
-- MongoDB can be sharded for very large datasets.
-- Redis can be clustered for high throughput.
-
-### 4.6 Reactive Gateway
-- Spring Cloud Gateway uses Reactor for efficient, non-blocking I/O, supporting thousands of concurrent connections with minimal resources.
-
-### 4.7 Observability
-- Actuator endpoints for health and metrics.
-- Micrometer integration for Prometheus/Grafana.
-- Centralized logging and distributed tracing recommended for production.
-
----
-
-## 5. Scaling Each Component
-
-### 5.1 Gateway
-1. Deploy multiple stateless gateway instances behind a load balancer (Kubernetes, AWS ALB, etc.).
-2. Use Redis Cluster for distributed rate limiting.
-3. Tune connection pools and timeouts for downstream services.
-4. Autoscale based on request rate, CPU, and latency.
-
-### 5.2 Application
-1. Run multiple instances behind the gateway/load balancer.
-2. Use Redis for caching and MongoDB for persistence.
-3. Tune MongoDB and Redis client pools for high concurrency.
-4. Use bounded thread pools or reactive I/O for maximum throughput.
-
-### 5.3 Redis
-1. Use Redis Cluster for sharding and high availability.
-2. Enable persistence (AOF/RDB) as needed.
-3. Monitor memory usage and set TTLs for cache keys.
-
-### 5.4 MongoDB
-1. Use replica sets for high availability.
-2. Add sharding as dataset grows.
-3. Create indexes on `shortCode` and TTL indexes for expiring URLs.
-
----
-
-## 6. Short Code Generation & Partitioning
-
-1. Use base62 encoding, hash-based, or time-based strategies to avoid global counters.
-2. Allocate ID ranges per instance or shard for distributed generation.
-3. Ensure idempotency to avoid duplicates during retries.
-
----
-
-## 7. Resilience & Availability
-
-1. Use retries with exponential backoff for downstream calls.
-2. Implement circuit breakers for non-critical dependencies.
-3. Gracefully handle shutdowns and drain connections.
-4. Apply backpressure in the application for burst traffic.
-
----
-
-## 8. Observability & Metrics
-
-1. Instrument gateway and app with Micrometer (Prometheus).
-2. Track request rate, error rate, latency, Redis hit/miss, DB ops/sec.
-3. Use centralized logging (ELK, Loki) and distributed tracing (OpenTelemetry).
-
----
-
-## 9. Security
-
-1. Terminate TLS at the gateway.
-2. Validate input at both gateway and application.
-3. Rate limit per IP or API key.
-4. Use authentication/authorization (JWT/OAuth) for protected APIs.
-
----
-
-## 10. CI/CD & Deployment
-
-1. Build container images for each service.
-2. Use immutable image tags (avoid `latest` in production).
-3. Deploy via CI/CD pipelines (GitHub Actions, GitLab CI, Jenkins).
-4. Run integration tests with testcontainers for Redis and MongoDB.
-
----
-
-## 11. Operational Checklist Before Scaling
-
-1. Load test with tools like k6 or Locust.
-2. Test Redis and MongoDB failover scenarios.
-3. Validate autoscaling behavior in your environment.
-4. Monitor end-to-end latency and error rates under load.
-
----
-
-## 12. Example Configurations
-
-- **Gateway HTTP client pool and timeouts:**
-
-```properties
-spring.cloud.gateway.httpclient.pool.max-connections=200
-spring.cloud.gateway.httpclient.connect-timeout=10000
-spring.cloud.gateway.httpclient.response-timeout=30s
+```text
+URL-Shortener/
+│
+├── gateway/
+│   └── Spring Cloud Gateway
+│
+├── application/
+│   └── Spring Boot Application
+│       ├── controllers/
+│       ├── services/
+│       ├── repositories/
+│       ├── models/
+│       └── resources/
+│
+└── README.md
 ```
 
-- **Redis TTL for cached URLs:**
+---
 
-```properties
-app.cache.url.ttl=86400
+## 3. Key Features
+
+### URL Shortening
+- Converts long URLs into short URLs.
+- Generates unique short codes.
+- Redirects users to the original destination.
+
+### Persistent ID Generation
+- Uses MongoDB-backed atomic counters to generate IDs.
+- Maintains ID sequence across application restarts.
+
+### Duplicate Short-Code Protection
+- Uses a unique MongoDB index on the `shortCode` field.
+- Prevents duplicate short codes from being stored.
+
+### Redis Caching
+- Uses Redis to cache URL mappings.
+- Retrieves cached URLs before querying MongoDB.
+- Reduces repeated database lookups.
+
+### Click Tracking
+- Records individual URL click events.
+- Maintains click counters using Redis.
+- Synchronizes click counts with MongoDB periodically.
+
+### URL Management
+- View all shortened URLs.
+- Update the destination of an existing short URL.
+- Delete shortened URLs and their associated cache entries and click history.
+
+### URL Analytics
+- Retrieve total URL and click counts.
+- View clicks for individual short URLs.
+- Identify top-performing URLs.
+- View daily click trends.
+
+---
+
+## 4. REST API Endpoints
+
+The application exposes the following REST APIs.
+
+| Method | Endpoint | Description |
+|---|---|---|
+| POST | `/api/urls/shorten` | Create a shortened URL |
+| GET | `/api/urls` | Retrieve all shortened URLs |
+| PUT | `/api/urls/{shortCode}` | Update an existing URL |
+| DELETE | `/api/urls/{shortCode}` | Delete a shortened URL |
+| GET | `/api/analytics/overview` | Retrieve total URLs and clicks |
+| GET | `/api/analytics/clicks?shortCode={code}` | Get clicks for a specific URL |
+| GET | `/api/analytics/top` | Retrieve top-performing URLs |
+| GET | `/api/analytics/daily` | Retrieve daily click trends |
+
+### Example API Requests
+
+**1. Create a short URL**
+
+```http
+POST http://localhost:8081/api/urls/shorten
+Content-Type: application/json
+
+{
+  "longUrl": "https://www.example.com"
+}
 ```
 
-- **MongoDB indexes:**
-  - Ensure an index on `shortCode` and TTL indexes for expiring URLs.
+**2. Retrieve all URLs**
+
+```http
+GET http://localhost:8081/api/urls
+```
+
+**3. Update a URL**
+
+```http
+PUT http://localhost:8081/api/urls/3
+Content-Type: application/json
+
+{
+  "longUrl": "https://www.google.com"
+}
+```
+
+**4. Delete a URL**
+
+```http
+DELETE http://localhost:8081/api/urls/3
+```
+
+**5. Retrieve analytics overview**
+
+```http
+GET http://localhost:8081/api/analytics/overview
+```
+
+**6. Redirect using a short URL**
+
+```http
+GET http://localhost:8080/{shortCode}
+```
 
 ---
 
-## 13. Next Steps / Improvements
+## 5. Database Design
 
-1. Add OpenTelemetry tracing for full request visibility.
-2. Implement Redis Cluster + Sentinel for HA.
-3. Add MongoDB sharding for large datasets.
-4. Build analytics pipeline (Kafka) for real-time metrics.
-5. Add comprehensive load and chaos testing in CI.
+### MongoDB Collections
+
+| Collection | Purpose |
+|---|---|
+| `urls` | Stores shortened URLs and click counts |
+| `counters` | Maintains persistent ID sequences |
+| `click_events` | Stores individual click-event records |
+
+### Redis Storage
+
+Redis maintains:
+- Short-code to original-URL mappings.
+- Individual URL click counters.
+
+The application uses a cache-aside approach: it checks Redis first and retrieves the URL from MongoDB when the cache does not contain it.
 
 ---
 
-For questions or contributions, please open an issue or pull request!
+## 6. Installation and Setup
+
+### Prerequisites
+
+- Java Development Kit
+- Docker Desktop
+- Git
+- Maven Wrapper (included in the project)
+
+### Step 1: Clone the repository
+
+```bash
+git clone <your-repository-url>
+cd URL-Shortener
+```
+
+### Step 2: Start MongoDB and Redis
+
+Run Docker Desktop, then execute:
+
+```bash
+docker run -d --name urlshortener-mongo -p 27017:27017 mongo:latest
+
+docker run -d --name urlshortener-redis -p 6379:6379 redis:alpine
+```
+
+### Step 3: Configure the MongoDB unique index
+
+After MongoDB starts, create the unique index:
+
+```bash
+docker exec -it urlshortener-mongo mongosh --quiet urlshortener --eval 'db.urls.createIndex({shortCode:1},{unique:true})'
+```
+
+### Step 4: Start the application
+
+Open a terminal inside the `application` directory:
+
+```powershell
+$env:MONGODB_URI="mongodb://localhost:27017/urlshortener"
+.\mvnw.cmd spring-boot:run
+```
+
+The application runs on port **8081**.
+
+### Step 5: Start the gateway
+
+Open another terminal inside the `gateway` directory:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+The gateway runs on port **8080**.
+
+---
+
+## 7. Future Enhancements
+
+- Develop a web-based analytics dashboard.
+- Add user authentication and authorization.
+- Implement URL expiration.
+- Add more detailed analytics and reporting.
+- Deploy the application to a cloud platform.
+
+---
+
+## 8. Acknowledgements
+
+This project is based on an existing URL Shortener Microservice Suite. Additional backend features and enhancements were implemented as part of this project.
+
+Original repository: https://github.com/rishichirchi/URL-Shortener.git
