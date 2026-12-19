@@ -1,12 +1,19 @@
-# LinkIQ – Smart URL Shortening and Analytics Platform
+# URL Shortening and Analytics Platform
 
-A Java-based URL shortening and analytics platform built using **Spring Boot, Spring Cloud Gateway, MongoDB and Redis**. LinkIQ allows users to create short URLs, redirect visitors, manage existing links and monitor URL performance through analytics APIs.
-
-This project extends an existing URL Shortener Microservice Suite with additional backend features and improvements.
+A Java-based URL shortening and analytics platform built using **Spring Boot, Spring Cloud Gateway, MongoDB and Redis**. This platform allows users to create short URLs, redirect visitors, manage existing links and monitor URL performance through analytics APIs.
 
 ---
 
-## 1. Technologies Used
+## Project Highlights
+
+- Microservice-based backend architecture using Spring Cloud Gateway.
+- Persistent ID generation using MongoDB atomic counters.
+- Database-level duplicate short-code prevention.
+- Redis caching for faster URL retrieval.
+- Click-event tracking and analytics.
+- REST APIs for complete URL management.
+
+## Technologies Used
 
 | Technology | Purpose |
 |---|---|
@@ -20,7 +27,7 @@ This project extends an existing URL Shortener Microservice Suite with additiona
 
 ---
 
-## 2. Project Architecture
+## Project Architecture
 
 The application follows a microservice-based architecture.
 
@@ -50,7 +57,7 @@ URL-Shortener/
 
 ---
 
-## 3. Key Features
+## Key Features
 
 ### URL Shortening
 - Converts long URLs into short URLs.
@@ -88,7 +95,7 @@ URL-Shortener/
 
 ---
 
-## 4. REST API Endpoints
+## REST API Endpoints
 
 The application exposes the following REST APIs.
 
@@ -153,7 +160,7 @@ GET http://localhost:8080/{shortCode}
 
 ---
 
-## 5. Database Design
+## Database Design
 
 ### MongoDB Collections
 
@@ -173,7 +180,7 @@ The application uses a cache-aside approach: it checks Redis first and retrieves
 
 ---
 
-## 6. Installation and Setup
+## Installation and Setup
 
 ### Prerequisites
 
@@ -230,18 +237,14 @@ The gateway runs on port **8080**.
 
 ---
 
-## 7. Future Enhancements
+## Future Enhancements
 
 - Develop a web-based analytics dashboard.
 - Add user authentication and authorization.
 - Implement URL expiration.
 - Add more detailed analytics and reporting.
 - Deploy the application to a cloud platform.
-
----
-
-## 8. Acknowledgements
-
-This project is based on an existing URL Shortener Microservice Suite. Additional backend features and enhancements were implemented as part of this project.
-
-Original repository: https://github.com/rishichirchi/URL-Shortener.git
+- Introduce URL expiration functionality.
+- Add QR code generation for shortened URLs
+- Support bulk URL shortening
+- Integrate malicious URL detection.
